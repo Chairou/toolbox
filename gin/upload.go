@@ -71,7 +71,7 @@ func RecUploadFile(c *Context) {
 	}
 	err = c.SaveUploadedFile(file, filepath.Join(abs, file.Filename))
 	if err != nil {
-		WriteRetJson(c, ErrSaveFileFailed, nil, "ErrSaveFileFailed")
+		WriteRetJson(c, ErrSaveFileFailed, nil, "ErrSaveFileFailed："+err.Error())
 		return
 	}
 	WriteRetJson(c, ErrOk, nil, "ok")

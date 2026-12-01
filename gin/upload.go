@@ -57,7 +57,7 @@ func RecUploadFile(c *Context) {
 	// 将文件保存到本地
 	path := os.Getenv("uploadFilePath")
 	if path == "" {
-		path = os.TempDir()
+		path = "/tmp/upload"
 	}
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -65,7 +65,16 @@ func RecUploadFile(c *Context) {
 		return
 	}
 	info, err := os.Stat(abs)
-	if err != nil || !info.IsDir() {
+	if err != nil {
+		if !os.IsNotExist(err) {
+			WriteRetJson(c, ErrUploadDir, nil, "upload dir: "+err.Error())
+			return
+		}
+		if err := os.MkdirAll(abs, 0755); err != nil {
+			WriteRetJson(c, ErrUploadDir, nil, "create upload dir: "+err.Error())
+			return
+		}
+	} else if !info.IsDir() {
 		WriteRetJson(c, ErrUploadDir, nil, "upload dir is not a usable directory")
 		return
 	}
